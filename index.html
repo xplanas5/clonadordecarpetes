@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      /* CSS: Disseny de la interfície */
+      body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+      .card { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+      h2 { color: #1a73e8; margin-bottom: 25px; }
+      input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+      button { width: 100%; background-color: #1a73e8; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+      button:hover { background-color: #1557b0; }
+      button:disabled { background-color: #ccc; }
+      #status { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; font-size: 14px; }
+      .loader { border: 3px solid #f3f3f3; border-top: 3px solid #1a73e8; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: none; margin: 10px auto; }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      .btn-link { background-color: #34a853; margin-top: 10px; text-decoration: none; display: inline-block; color: white; padding: 10px; border-radius: 5px; width: 94%; }
+    </style>
+  </head>
+  <body>
+
+    <div class="card">
+      <h2>Clonador Express</h2>
+      
+      <input type="text" id="nom" placeholder="Nom de la carpeta">
+      <input type="email" id="correu" placeholder="Correu de l'usuari">
+      
+      <button id="btnMain" onclick="processar()">Crear i Compartir</button>
+      
+      <div id="loader" class="loader"></div>
+      <div id="status"></div>
+    </div>
+
+    <script>
+      /* JAVASCRIPT: Lògica del navegador */
+      function processar() {
+        const dades = {
+          nom: document.getElementById('nom').value,
+          correu: document.getElementById('correu').value
+        };
+        
+        if (!dades.nom || !dades.correu) {
+          updateStatus("Falten dades!", "#d93025");
+          return;
+        }
+
+        toggleUI(true);
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            toggleUI(false);
+            updateStatus(res.msg, "#188038");
+            // Afegim un botó per obrir la carpeta
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML += `<br><br><a href="${res.url}" target="_blank" class="btn-link">Obrir Carpeta</a>`;
+          })
+          .withFailureHandler(function(err) {
+            toggleUI(false);
+            updateStatus("Error: " + err.message, "#d93025");
+          })
+          .crearCarpetaIndividual(dades);
+      }
+
+      function toggleUI(loading) {
+        document.getElementById('btnMain').disabled = loading;
+        document.getElementById('loader').style.display = loading ? "block" : "none";
+        if (loading) document.getElementById('status').style.display = "none";
+      }
+
+      function updateStatus(text, color) {
+        const s = document.getElementById('status');
+        s.style.display = "block";
+        s.style.backgroundColor = color + "15";
+        s.style.color = color;
+        s.innerHTML = text;
+      }
+    </script>
+  </body>
+</html>
